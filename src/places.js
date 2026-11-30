@@ -121,6 +121,7 @@ export const chinesePlaces = [
   ['w227117506',5,null,'原藝術中心','Former Arts Center','陳其寬設計的市定古蹟。薄殼混凝土屋面以倒傘形態呈現，建築群圍出合院。','https://www.tchac.taichung.gov.tw/building?pid=173&uid=33',0,140],
   ['w341450780',5,null,'相思林','Acacia Woods','校園西側的林地，林間步道銜接東海別墅與第一教學區。',walks,0,260],
   ['w227124385',5,null,'陽光草坪','Sunshine Lawn','鄰近女生宿舍，在銘賢堂往乳品小棧的藝文散步路線上。',walks,0,195],
+  ['w368218361',5,null,'奧柏林廣場','Oberlin Plaza','銘賢堂西側的草坪廣場，北側為學生議會、國際教育合作處等學生活動區建物，西鄰路思義校企。奧柏林廣場與銘賢堂由美國奧伯林學院為紀念山西銘賢學院捐贈，位於東海大學早期校園文化景觀範圍內。','https://zh.wikipedia.org/zh-tw/%E6%9D%B1%E6%B5%B7%E5%A4%A7%E5%AD%B8_(%E5%8F%B0%E7%81%A3)',0,90,120],
   ['w1507803521',5,null,'小王子玫瑰園','The Little Prince Rose Garden','東海大學與古典玫瑰園合作的玫瑰園，2025 年校慶揭幕。兩朵玫瑰造型的花圃以碎石步道盤旋到花心，旁有葉片造型的銀綠色花圃，南、西兩側圍著綠籬。',park,0,105],
 ].map(([id,zone,number,name,english,description,source,featured,width,aerialHeight]) =>
   ({id,zone,number,name,english,description,source,featured,width,aerialHeight}));
@@ -142,6 +143,7 @@ export const placePoints = [
   {osm: 'w368249647', x: -657.6, z: 97.1},             // 理學院: at 理學院院長室, where the map puts no. 18
   {osm: 'w368222509', x: -663.6, z: 158.4},             // 生命科學系館: 熱帶生態研究中心, 生科系研究室
   {osm: 'student-gospel-center', x: -275.6, z: 27.5},   // w227105790 學生福音中心
+  {osm: 'w368218361', x: -325.8, z: -13},             // 奧柏林廣場: centroid of the OSM area (landuse, not drawn)
   {osm: 'affiliated-school', x: 52.3, z: -354.9},       // w367700953 東海大學附屬高中
   {osm: 'mens-residence', x: -446, z: -241},            // where the campus map puts no. 59
   {osm: 'womens-residence', x: -377, z: 136},           // where the campus map puts no. 60
