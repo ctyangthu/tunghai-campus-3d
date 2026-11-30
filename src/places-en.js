@@ -108,5 +108,6 @@ export const englishDescriptions = {
   w227117506: 'A municipal monument designed by Chen Chi-kwan. Thin-shell concrete roofs in an inverted-umbrella form cap a group of buildings around a courtyard.',
   w341450780: 'Woodland on the west side of the campus; paths through the trees link Tunghai Villa (東海別墅) with the First Teaching Area.',
   w227124385: 'Near the women’s residence halls, on the arts walk from Oberlin Hall to the dairy shop.',
+  w368218361: 'A lawn west of Oberlin Hall (銘賢堂), with student activity buildings such as the Student Parliament and the Office of International Relations to the north and LUCE Co., Ltd. to the west. Oberlin College in the United States donated the plaza and Oberlin Hall in memory of Ming Hsien College in Shanxi. It lies within the cultural landscape of Tunghai’s early campus.',
   w1507803521: 'Rose garden created by Tunghai University with the Classic Rose Garden (古典玫瑰園) and opened at the 2025 anniversary. Gravel paths spiral into the heart of two rose-shaped beds, with silver-green leaf-shaped beds beside them and hedges along the south and west sides.',
 };
