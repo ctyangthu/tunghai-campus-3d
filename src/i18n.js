@@ -33,6 +33,15 @@ const runtime = {
     liveKept: time => `暫時無法更新，顯示 ${time} 的資料`,
     liveFailed: '暫時無法取得校車即時位置',
     liveLimit: seconds => `查詢已達上限，${seconds} 秒後再試`,
+    busToward: to => `往${to}`,
+    cityStops: {},
+    cityLiveLoading: '正在讀取 354 即時位置…',
+    cityLiveCount: (shown, total, time) => shown
+      ? `即時：${shown} 輛在地圖範圍內 · 全線 ${total} 輛行駛中 · 資料更新 ${time}`
+      : total ? `即時：全線 ${total} 輛行駛中，目前都不在地圖範圍內 · 資料更新 ${time}`
+        : `目前沒有 354 公車定位 · 資料更新 ${time}`,
+    cityLiveFailed: '暫時無法取得 354 即時位置',
+    cityLiveSource: '即時位置：交通部 TDX，經學校 API 轉載；地圖只畫出範圍內的車輛',
   },
   en: {
     option: place => place.number ? `${place.number}  ${place.name}` : place.name,
@@ -61,6 +70,15 @@ const runtime = {
     liveKept: time => `Can’t update right now; showing data from ${time}`,
     liveFailed: 'Live bus positions are unavailable right now',
     liveLimit: seconds => `Request limit reached; retrying in ${seconds} s`,
+    busToward: to => `to ${to}`,
+    cityStops: {'水湳轉運中心': 'Shuinan Transfer Station', '東海路思義教堂': 'Luce Chapel (THU)'},
+    cityLiveLoading: 'Loading live positions of bus 354…',
+    cityLiveCount: (shown, total, time) => shown
+      ? `Live: ${shown} on this map · ${total} in service · data at ${time}`
+      : total ? `Live: ${total} in service, none on this map right now · data at ${time}`
+        : `No 354 buses reporting a position · data at ${time}`,
+    cityLiveFailed: 'Live positions of bus 354 are unavailable right now',
+    cityLiveSource: 'Live positions: Ministry of Transportation TDX, relayed by the university’s API; only buses within this map are drawn',
   },
 };
 export const ui = runtime[lang];
