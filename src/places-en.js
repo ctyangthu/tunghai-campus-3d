@@ -46,7 +46,7 @@ export const englishDescriptions = {
   w367195941: 'The performance hall lies behind the long-span roof. The entrance faces east toward Wenli Boulevard, like the library’s: a golden curved canopy on light columns, with steps in front, facing the Science & Technology Building across a plaza.',
   w227116688: 'On the north side of the First Teaching Area, near the Science & Technology Building and the Architecture building.',
   w227111396: 'Two dark grey pitched roofs joined by a low passage; long eaves shade the dark window grids and entrances, beside a convenience store and a brick-paved forecourt.',
-  w367197981: 'The Banghua (邦華) swimming pool, east of the main gate beside the First Teaching Area sports ground.',
+  w367197981: 'The Banghua (邦華) swimming pool, east of the main gate beside the First Teaching Area sports ground: an outdoor 50 m pool with a children’s pool, above a fitness room.',
   w227106503: 'A long-span dark grey gabled roof and red-brick gable walls are its main features. Entrance steps, concrete columns and horizontal window bands face west.',
   r5467507: 'North of the Jay Yang Multipurpose Stadium, with a 400 m outdoor running track around a football pitch. Its registered address is No. 1727, Sec. 4, Taiwan Boulevard, Xitun District, Taichung.',
   w227121427: 'Also known as Tunghai Study (東海書房), south of the men’s residence area.',
