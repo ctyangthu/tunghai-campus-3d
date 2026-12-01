@@ -33,6 +33,14 @@ const runtime = {
     liveKept: time => `暫時無法更新，顯示 ${time} 的資料`,
     liveFailed: '暫時無法取得校車即時位置',
     liveLimit: seconds => `查詢已達上限，${seconds} 秒後再試`,
+    busToward: to => `往${to}`,
+    cityStops: {},
+    cityLiveLoading: '正在讀取 354 即時位置…',
+    cityLiveCount: (shown, total, time) => shown
+      ? `即時：${shown} 輛在地圖範圍內 · 全線 ${total} 輛行駛中 · 資料更新 ${time}`
+      : total ? `即時：全線 ${total} 輛行駛中，目前都不在地圖範圍內 · 資料更新 ${time}`
+        : `目前沒有 354 公車定位 · 資料更新 ${time}`,
+    cityLiveFailed: '暫時無法取得 354 即時位置',
   },
   en: {
     option: place => place.number ? `${place.number}  ${place.name}` : place.name,
@@ -61,6 +69,14 @@ const runtime = {
     liveKept: time => `Can’t update right now; showing data from ${time}`,
     liveFailed: 'Live bus positions are unavailable right now',
     liveLimit: seconds => `Request limit reached; retrying in ${seconds} s`,
+    busToward: to => `to ${to}`,
+    cityStops: {'水湳轉運中心': 'Shuinan Transfer Station', '東海路思義教堂': 'Luce Chapel (THU)'},
+    cityLiveLoading: 'Loading live positions of bus 354…',
+    cityLiveCount: (shown, total, time) => shown
+      ? `Live: ${shown} on this map · ${total} in service · data at ${time}`
+      : total ? `Live: ${total} in service, none on this map right now · data at ${time}`
+        : `No 354 buses reporting a position · data at ${time}`,
+    cityLiveFailed: 'Live positions of bus 354 are unavailable right now',
   },
 };
 export const ui = runtime[lang];
@@ -91,7 +107,7 @@ export const shellText = {
     busLive: '學校即時公車地圖 ↗',
     liveLoading: '正在讀取校車即時位置…',
     busTimetable: '時刻表與停靠站 ↗',
-    busNote: '平日行駛。班次依東海大學校園公車時刻表；地圖上的路線依停靠站沿校內道路推定，實際行駛以學校公告為準。紫色為臺中市公車 354 路，路線與站位取自 OpenStreetMap，班次請見臺中市公車動態資訊。校車即時位置來自學校校車定位 API，每 20 秒更新，「幾分鐘前定位」是車機最後一次回報的時間。',
+    busNote: '平日行駛。班次依東海大學校園公車時刻表；地圖上的路線依停靠站沿校內道路推定，實際行駛以學校公告為準。紫色為臺中市公車 354 路，路線與站位取自 OpenStreetMap，班次請見臺中市公車動態資訊；354 的即時位置由學校 API 轉載交通部 TDX 資料，只畫出地圖範圍內的車輛。校車即時位置來自學校校車定位 API，每 20 秒更新，「幾分鐘前定位」是車機最後一次回報的時間。',
     help: '拖曳旋轉 · 滾輪縮放 · Shift＋拖曳平移',
     error: '瀏覽器目前無法顯示 WebGL 地圖。下方仍可瀏覽校園地標。',
     panelTitle: '地標導覽',
@@ -135,7 +151,7 @@ export const shellText = {
     busLive: 'University live bus map ↗',
     liveLoading: 'Loading live bus positions…',
     busTimetable: 'Timetable and stops ↗',
-    busNote: 'Runs on weekdays. Departures follow the Tunghai University campus bus timetable; the routes on the map are traced along campus roads between the stops, and the university’s notices take precedence. Purple is Taichung City Bus 354, its route and stops from OpenStreetMap; see the city’s bus service for its times. Live positions come from the university’s vehicle API every 20 seconds; the age shown is each bus’s last GPS report.',
+    busNote: 'Runs on weekdays. Departures follow the Tunghai University campus bus timetable; the routes on the map are traced along campus roads between the stops, and the university’s notices take precedence. Purple is Taichung City Bus 354, its route and stops from OpenStreetMap; see the city’s bus service for its times. Live 354 positions are relayed by the university’s API from the Ministry of Transportation’s TDX service, and only buses within this map are drawn. Live positions come from the university’s vehicle API every 20 seconds; the age shown is each bus’s last GPS report.',
     help: 'Drag to rotate · Scroll to zoom · Shift + drag to pan',
     error: 'Your browser can’t show the WebGL map right now. You can still browse the campus landmarks below.',
     panelTitle: 'Landmarks',
