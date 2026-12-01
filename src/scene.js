@@ -11,7 +11,7 @@ import {technologyBuilding, technologyBuildingId} from './technology-building.js
 import {addGates} from './gates.js';
 import {addCarbonPark, carbonParkId} from './carbon-park.js';
 import {addRoseGarden, roseGardenId} from './rose-garden.js';
-import {addTracks, trackLandIds} from './tracks.js';
+import {addSportsGrounds, groundLandIds, poolDeckIds} from './sports-grounds.js';
 import {librarySite} from './library-model.js';
 import {addBusLayer} from './campus-bus.js';
 import {placeAliases} from './places.js';
@@ -324,8 +324,8 @@ export function makeWorld(scene, geo, terrain, chapel, roofColors = {}, bus = nu
   hits.push(...carbonPark.pickables);
   plantingExclusions.push(...carbonPark.exclusions);
   byId.set(carbonParkId, carbonPark.top + 2.5);
-  const runningTracks = addTracks(scene, surface);
-  plantingExclusions.push(...runningTracks.exclusions);
+  const sportsGrounds = addSportsGrounds(scene, surface);
+  plantingExclusions.push(...sportsGrounds.exclusions);
   const roseGarden = addRoseGarden(scene, surface, geo.land.find(f => f.osm === roseGardenId)?.points);
   hits.push(...roseGarden.pickables);
   plantingExclusions.push(...roseGarden.exclusions);
@@ -378,8 +378,9 @@ function groundTexture(geo,bounds,height) {
   // Dirt infields traced from the 2024 orthophoto (home plate is at the NW corner).
   const infields={w1012133728:{centre:[609,105],radius:29}};
   for(const f of geo.land) {
-    // Running tracks and their fields are drawn to their real geometry (src/tracks.js).
-    const color=trackLandIds.has(f.osm)?null:landColor[f.type];
+    // Running tracks, their fields and the pool's water are drawn to their measured
+    // geometry (src/sports-grounds.js); the pool's outline is its paved surround.
+    const color=groundLandIds.has(f.osm)?null:poolDeckIds.has(f.osm)?'#d6d2c4':landColor[f.type];
     if (color) area(f.points,color,f.holes);
     const infield=infields[f.osm];
     if (infield) {

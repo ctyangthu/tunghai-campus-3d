@@ -59,7 +59,7 @@ export const chinesePlaces = [
   ['w367195941',1,32,'中正紀念堂','CKS Memorial Auditorium','大跨距屋面後方是展演大廳。入口朝東，與圖書館的入口同樣面向文理大道：金色弧形雨棚由淺色柱支撐，入口前設有階梯，隔著廣場與大智慧科技大樓相對。','https://space.thu.edu.tw/detail/AS/AS3',0,142,200],
   ['w227116688',1,33,'校友會館','Alumni House','位於第一教學區北側，鄰近大智慧科技大樓與建築系館。',campusMap,0,75],
   ['w227111396',1,34,'男生餐廳','Men’s Dining Hall','兩段深灰坡頂由低矮通道相接，長簷遮蔽深色格窗和入口，旁邊是超商與磚鋪前庭。','https://thueat.thu.edu.tw/web/teacher/page.php?scid=4&sid=20',0,79,125],
-  ['w367197981',1,35,'游泳池','Swimming Pool','邦華游泳池，位於大門東側、第一教學區運動場旁。',campusMap,0,80],
+  ['w367197981',1,35,'游泳池','Swimming Pool','邦華游泳池，位於大門東側、第一教學區運動場旁，為室外 50 公尺池，另有兒童池，下方設有健身房。',campusMap,0,80],
   ['w227106503',1,36,'體育館','Gymnasium','深灰色大跨距雙坡屋頂與紅磚山牆是主要特徵。入口階梯、混凝土柱和橫向窗帶面向西側。','https://www.culture.taichung.gov.tw/2061062/2099383/3337384/3338327/3338335/3346548',0,91,150],
   ['r5467507',1,37,'第一教學區運動場','First Teaching Area Sports Venue','位於楊瑞祥綜合活動大樓北側，設有 400 公尺戶外跑道與中央足球場。場館登記地址為臺中市西屯區臺灣大道四段 1727 號。','https://iplay.sports.gov.tw/gyminfo/index/15050',1,205],
   ['w227121427',1,38,'校友服務小棧','Alumni Service Center (Tunghai Study)','即東海書房，位於男生宿舍區南側。',campusMap,0,70],
