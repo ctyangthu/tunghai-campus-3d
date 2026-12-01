@@ -15,6 +15,9 @@ export const vehicleFeedUrl = 'https://gis.th-thu.com/api/bus/vehicles.geojson';
 // needed in the page. Properties add route, plate, direction (0 toward 水湳轉運中心,
 // 1 toward 東海路思義教堂), toward, speed and azimuth.
 export const cityVehicleFeedUrl = 'https://gis.th-thu.com/api/bus/city354.geojson';
+// Off until the university's API serves that endpoint; while off the page never asks
+// for it and the 354 card shows no live block.
+export const cityFeedEnabled = false;
 const minimumGap = 20;
 // Earliest time the next request to each feed may go out; kept across stop and start,
 // so turning the layer off and on again never polls sooner than the API allows.

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {defaultPlaceId,places,zones} from './places.js';
 import {english, ui} from './i18n.js';
 import {nextDeparture} from './campus-bus.js';
-import {createVehicleLayer, fixAge, startCampusBusFeed, startCityBusFeed, taipeiTime} from './live-bus.js';
+import {cityFeedEnabled, createVehicleLayer, fixAge, startCampusBusFeed, startCityBusFeed, taipeiTime} from './live-bus.js';
 import {makeWorld} from './scene.js';
 import {fineArtsId} from './fine-arts.js';
 import {provincialBuildingId} from './provincial-building.js';
@@ -192,7 +192,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
   const liveSources=busLayer?[
     {kind:'shuttle',start:startCampusBusFeed,
       layer:createVehicleLayer(scene,height,geo.origin,bus.routes.map(route=>route.path))},
-    ...(cityLine?[{kind:'city',start:startCityBusFeed,
+    ...(cityLine&&cityFeedEnabled?[{kind:'city',start:startCityBusFeed,
       layer:createVehicleLayer(scene,height,geo.origin,cityLine.directions.map(direction=>direction.path),
         {bounds:terrain[0],stripe:cityLine.color,length:11.6})}]:[]),
   ].map(source=>({...source,labels:new Map(),snapshot:null,issue:null,counts:null,stop:null})):[];
@@ -362,9 +362,11 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
       stops.append(onward);
       const live=document.createElement('div');
       live.className='thu-live thu-city-live';
+      live.hidden=!cityLive;
       live.setAttribute('aria-live','polite');
       live.append(Object.assign(document.createElement('p'),{className:'thu-live-status',textContent:ui.cityLiveLoading}),
-        Object.assign(document.createElement('ul'),{className:'thu-live-list'}));
+        Object.assign(document.createElement('ul'),{className:'thu-live-list'}),
+        Object.assign(document.createElement('p'),{className:'thu-live-source',textContent:ui.cityLiveSource}));
       const link=document.createElement('a');
       link.href=line.source;
       link.target='_blank';

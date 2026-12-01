@@ -83,6 +83,8 @@ TDX_CLIENT_ID=… TDX_CLIENT_SECRET=… PORT=8354 node relay.mjs
 
 ## 地圖端行為（已完成）
 
+地圖端目前以 `src/live-bus.js` 的 `cityFeedEnabled = false` 關閉，端點上線並測試後改為 `true` 即啟用。
+
 - 開啟公車圖層時，每 20 秒（上一次完成後）讀取一次；分頁切到背景或關閉圖層時停止。
 - 收到 `429` 依 `Retry-After` 等待；其他失敗保留上一份資料並註明。
 - 端點回傳 `404` 時，該頁面不再請求 354 資料，面板也不顯示 354 即時區塊。
