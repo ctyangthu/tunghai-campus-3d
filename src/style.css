@@ -51,6 +51,16 @@
 #tunghai-campus .thu-live { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--thu-green) 8%, transparent); }
 #tunghai-campus .thu-city-live { background: color-mix(in srgb, #7b4fb0 9%, transparent); margin-bottom: 6px; }
 #tunghai-campus .thu-live-source { margin: 4px 0 0; font-size: .7rem; color: var(--thu-soft); }
+#tunghai-campus .thu-query-354 { margin-bottom: 6px; border-color: #7b4fb0; color: #5a3388; background: #fff; }
+#tunghai-campus .thu-query-354:not(:disabled):hover { background: #7b4fb0; color: #fff; }
+#tunghai-campus .thu-query-354:disabled { opacity: .7; }
+#tunghai-campus .thu-city-arrival { margin: 4px 0 0; font-size: .78rem; font-weight: 600; color: #5a3388; }
+#tunghai-campus .thu-city-times { margin: 6px 0; font-size: .74rem; font-variant-numeric: tabular-nums; }
+#tunghai-campus .thu-city-times p { margin: 2px 0; }
+#tunghai-campus .thu-city-times-title { font-weight: 600; }
+#tunghai-campus .thu-city-from { color: var(--thu-soft); }
+#tunghai-campus .thu-city-times .is-next { font-weight: 700; color: #5a3388; }
+#tunghai-campus .thu-city-times .is-past { color: var(--thu-soft); opacity: .7; }
 #tunghai-campus .thu-live-status { font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 #tunghai-campus .thu-live-status.is-issue { color: #9a5b12; }
 #tunghai-campus .thu-live-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: .74rem; }

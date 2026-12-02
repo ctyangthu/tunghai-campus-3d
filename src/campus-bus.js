@@ -104,6 +104,14 @@ export function addBusLayer(bus, surface) {
   return {group, stops, setResolution};
 }
 
+// Taichung city bus 354 departures from each terminus, the same every day (TDX
+// Schedule/City/Taichung/354 as quoted in the university's bus API notes, 2026-12-02).
+// The city's notices take precedence.
+export const route354Departures = [
+  {from: '水湳轉運中心', fromEn: 'Shuinan Transfer Station', times: ['06:10', '07:50', '09:40', '11:20', '13:40', '15:20', '17:05']},
+  {from: '東海路思義教堂', fromEn: 'Luce Chapel (THU)', times: ['06:50', '08:50', '10:30', '12:40', '14:30', '16:10', '18:10']},
+];
+
 // Departures are given in Taiwan time, Monday to Friday.
 function taipeiClock(date) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
@@ -112,7 +120,8 @@ function taipeiClock(date) {
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
   return {day, minutes: Number(parts.hour) * 60 + Number(parts.minute)};
 }
-const minutesOf = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+export const minutesOf = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+export const taipeiMinutes = (date = new Date()) => taipeiClock(date).minutes;
 
 // {time, wait (minutes), day (0–6), today: boolean, left: departures left today}.
 export function nextDeparture(route, date = new Date()) {
