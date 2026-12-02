@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {defaultPlaceId,places,zones} from './places.js';
 import {english, ui} from './i18n.js';
-import {nextDeparture} from './campus-bus.js';
-import {cityFeedEnabled, createVehicleLayer, fixAge, startCampusBusFeed, startCityBusFeed, taipeiTime} from './live-bus.js';
+import {minutesOf, nextDeparture, route354Departures, taipeiMinutes} from './campus-bus.js';
+import {createVehicleLayer, fixAge, query354, route354Busy, route354Snapshot, route354Wait, startCampusBusFeed, taipeiTime} from './live-bus.js';
 import {makeWorld} from './scene.js';
 import {fineArtsId} from './fine-arts.js';
 import {provincialBuildingId} from './provincial-building.js';
@@ -186,17 +186,15 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
   const busPanel=el('.thu-bus');
   const busToggle=el('.thu-bus-toggle');
   if(!busLayer&&busToggle) busToggle.hidden=true;
-  // Live positions, each feed polled only while the bus layer is shown and the page
-  // visible: the campus shuttles, and Taichung city bus 354 inside the map's bounds.
+  // Live positions: the campus shuttles, polled only while the bus layer is shown and
+  // the page visible, and Taichung city bus 354, looked up only when the person asks.
   const cityLine=bus?.city?.[0];
-  const liveSources=busLayer?[
-    {kind:'shuttle',start:startCampusBusFeed,
-      layer:createVehicleLayer(scene,height,geo.origin,bus.routes.map(route=>route.path))},
-    ...(cityLine&&cityFeedEnabled?[{kind:'city',start:startCityBusFeed,
-      layer:createVehicleLayer(scene,height,geo.origin,cityLine.directions.map(direction=>direction.path),
-        {bounds:terrain[0],stripe:cityLine.color,length:11.6})}]:[]),
-  ].map(source=>({...source,labels:new Map(),snapshot:null,issue:null,counts:null,stop:null})):[];
-  const [shuttleLive,cityLive]=[liveSources.find(s=>s.kind==='shuttle'),liveSources.find(s=>s.kind==='city')];
+  const shuttleLive=busLayer?{kind:'shuttle',labels:new Map(),snapshot:null,issue:null,stop:null,
+    layer:createVehicleLayer(scene,height,geo.origin,bus.routes.map(route=>route.path))}:null;
+  const cityLive=busLayer&&cityLine?{kind:'city',labels:new Map(),answer:null,closed:null,issue:null,
+    layer:createVehicleLayer(scene,height,geo.origin,cityLine.directions.map(direction=>direction.path),
+      {bounds:terrain[0],stripe:cityLine.color,length:11.6})}:null;
+  const liveSources=[shuttleLive,cityLive].filter(Boolean);
   const liveVehicles=shuttleLive?.layer;
   function vehicleLabel(source,id){
     if(!source.labels.has(id)){
@@ -216,12 +214,9 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     return source.labels.get(id);
   }
   const fixTime=time=>time?(english?` (${taipeiTime(time)})`:`（${taipeiTime(time)}）`):'';
-  const towardName=direction=>{
-    const to=cityLine?.directions[direction]?.to;
-    return english?(ui.cityStops[to]??to):to;
-  };
+  const clockOf=time=>Date.parse(time)?taipeiTime(Date.parse(time)):'';
   // One list row per vehicle, and the vehicle's label on the map.
-  function vehicleRows(source,now,name,label){
+  function vehicleRows(source,now,name){
     return [...source.layer.vehicles.values()].sort((a,b)=>(b.gpsTime??0)-(a.gpsTime??0)).map(vehicle=>{
       const age=fixAge(vehicle.gpsTime,now);
       const stale=!age||age.hours||age.minutes>=5;
@@ -233,7 +228,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
       button.textContent=name(vehicle);
       button.addEventListener('click',()=>vehicleLabel(source,vehicle.id).click());
       const when=document.createElement('span');
-      when.textContent=label(vehicle,age)+fixTime(vehicle.gpsTime);
+      when.textContent=ui.fixAge(age)+fixTime(vehicle.gpsTime);
       item.append(button,when);
       const mark=vehicleLabel(source,vehicle.id);
       mark.textContent=`${source.kind==='city'?cityLine.ref:ui.vehicle} · ${ui.labelAge(age)}`;
@@ -247,72 +242,137 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     }
   }
   function writeLive(){
-    const now=Date.now();
-    if(shuttleLive){
-      const {snapshot,issue}=shuttleLive;
-      const status=el('.thu-live-status'), list=el('.thu-live-list');
-      const time=snapshot&&Date.parse(snapshot.fetchedAt)?taipeiTime(Date.parse(snapshot.fetchedAt)):'';
-      if(issue?.kind==='limit') status.textContent=ui.liveLimit(issue.seconds);
-      else if(issue) status.textContent=snapshot?ui.liveKept(time):ui.liveFailed;
-      else if(snapshot) status.textContent=liveVehicles.vehicles.size?ui.liveCount(liveVehicles.vehicles.size,time):ui.liveNone(time);
-      status.classList.toggle('is-issue',Boolean(issue));
-      list.replaceChildren(...vehicleRows(shuttleLive,now,vehicle=>`${ui.vehicle} ${vehicle.id}`,(vehicle,age)=>ui.fixAge(age)));
-      dropLabels(shuttleLive);
-    }
-    if(cityLive){
-      const {snapshot,issue,counts}=cityLive;
-      const box=el('.thu-city-live');
-      if(box){
-        const status=box.querySelector('.thu-live-status'), list=box.querySelector('.thu-live-list');
-        const time=snapshot&&Date.parse(snapshot.fetchedAt)?taipeiTime(Date.parse(snapshot.fetchedAt)):'';
-        box.hidden=issue?.kind==='missing';
-        if(issue?.kind==='limit') status.textContent=ui.liveLimit(issue.seconds);
-        else if(issue) status.textContent=snapshot?ui.liveKept(time):ui.cityLiveFailed;
-        else if(snapshot) status.textContent=ui.cityLiveCount(counts.shown,counts.total,time);
-        else status.textContent=ui.cityLiveLoading;
-        status.classList.toggle('is-issue',Boolean(issue));
-        list.replaceChildren(...vehicleRows(cityLive,now,
-          vehicle=>`${cityLine.ref} ${vehicle.properties.plate??vehicle.id}`,
-          (vehicle,age)=>{
-            const direction=Number(vehicle.properties.direction);
-            const toward=direction===0||direction===1?towardName(direction):null;
-            return (toward?ui.busToward(toward)+' · ':'')+ui.fixAge(age);
-          }));
-      }
-      dropLabels(cityLive);
-    }
+    if(!shuttleLive) return;
+    const {snapshot,issue}=shuttleLive;
+    const status=el('.thu-live-status'), list=el('.thu-live-list');
+    const time=clockOf(snapshot?.fetchedAt);
+    if(issue?.kind==='limit') status.textContent=ui.liveLimit(issue.seconds);
+    else if(issue) status.textContent=snapshot?ui.liveKept(time):ui.liveFailed;
+    else if(snapshot) status.textContent=liveVehicles.vehicles.size?ui.liveCount(liveVehicles.vehicles.size,time):ui.liveNone(time);
+    status.classList.toggle('is-issue',Boolean(issue));
+    list.replaceChildren(...vehicleRows(shuttleLive,Date.now(),vehicle=>`${ui.vehicle} ${vehicle.id}`));
+    dropLabels(shuttleLive);
   }
   function startLive(){
-    if(document.hidden) return;
-    for(const source of liveSources){
-      if(source.stop||source.issue?.kind==='missing') continue;
-      source.stop=source.start({
-        onSnapshot(snapshot){
-          source.snapshot=snapshot;
-          source.issue=null;
-          source.counts=source.layer.update(snapshot);
-          writeLive();
-          renderer.shadowMap.needsUpdate=true;
-          requestDraw();
-        },
-        onIssue(issue){
-          source.issue=issue;
-          if(issue.kind==='missing') source.stop=null;
-          writeLive();
-        },
-      });
-    }
+    if(!shuttleLive||shuttleLive.stop||document.hidden) return;
+    shuttleLive.stop=startCampusBusFeed({
+      onSnapshot(snapshot){
+        shuttleLive.snapshot=snapshot;
+        shuttleLive.issue=null;
+        shuttleLive.layer.update(snapshot);
+        writeLive();
+        renderer.shadowMap.needsUpdate=true;
+        requestDraw();
+      },
+      onIssue(issue){
+        shuttleLive.issue=issue;
+        writeLive();
+      },
+    });
   }
   function stopLive(){
-    for(const source of liveSources){
-      source.stop?.();
-      source.stop=null;
-    }
+    shuttleLive?.stop?.();
+    if(shuttleLive) shuttleLive.stop=null;
   }
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) stopLive();
     else if(busOn) startLive();
   });
+
+  // The 354 card's live block: built once and moved into each redrawn card, so its
+  // button and state survive. Its countdowns tick on the local clock only.
+  const cityBox=cityLive?document.createElement('div'):null;
+  if(cityBox){
+    cityBox.className='thu-live thu-city-live';
+    cityBox.setAttribute('aria-live','polite');
+    const button=Object.assign(document.createElement('button'),{type:'button',className:'btn btn-sm thu-query-354'});
+    button.addEventListener('click',ask354);
+    cityBox.append(button,
+      Object.assign(document.createElement('p'),{className:'thu-live-status'}),
+      Object.assign(document.createElement('p'),{className:'thu-city-arrival'}),
+      Object.assign(document.createElement('ul'),{className:'thu-live-list'}),
+      Object.assign(document.createElement('p'),{className:'thu-live-source',textContent:ui.cityLiveSource}));
+  }
+  async function ask354(){
+    writeCity();
+    const pending=query354();
+    writeCity();
+    const result=await pending;
+    if(result.status==='ok'){
+      Object.assign(cityLive,{answer:result,closed:null,issue:null});
+      cityLive.layer.update(route354Snapshot(result));
+    } else if(result.status==='outside_service_hours'||result.status==='monthly_limit'){
+      // No live data: clear the buses and the arrival estimate, keep the timetable.
+      Object.assign(cityLive,{answer:null,closed:result.status,issue:null});
+      cityLive.layer.update(route354Snapshot(null));
+    } else if(result.status!=='busy'){
+      cityLive.issue=result;
+    }
+    writeCity();
+    renderer.shadowMap.needsUpdate=true;
+    requestDraw();
+  }
+  // Arrival at 東海路思義教堂 (toward Tunghai), from the last answer.
+  function chapelArrival(now){
+    const arrival=cityLive.answer?.chapelArrivals?.[0];
+    if(!cityLive.answer) return '';
+    if(!arrival) return ui.arrivalEmpty;
+    if(arrival.stopStatus===0){
+      if(typeof arrival.estimateSeconds!=='number'||arrival.estimateSeconds<0) return ui.arrivalNone;
+      if(arrival.estimateSeconds===0) return ui.arrivalNow;
+      const at=(Date.parse(arrival.updatedAt)||Date.parse(cityLive.answer.fetchedAt))+arrival.estimateSeconds*1000;
+      const left=at-now;
+      return left>0?ui.arrivalIn(Math.ceil(left/60000),taipeiTime(at)):ui.arrivalPast(clockOf(arrival.updatedAt));
+    }
+    return ui.arrivalStatus[arrival.stopStatus]??ui.arrivalNone;
+  }
+  function writeCity(){
+    if(!cityBox) return;
+    const now=Date.now();
+    const button=cityBox.querySelector('.thu-query-354');
+    const wait=route354Wait(now), busy=route354Busy();
+    const asked=cityLive.answer||cityLive.closed||cityLive.issue;
+    button.disabled=busy||wait>0;
+    const label=asked?ui.refresh354:ui.query354;
+    button.textContent=busy?ui.querying354:wait>0?ui.wait354(label,wait):label;
+    const status=cityBox.querySelector('.thu-live-status');
+    const {answer,closed,issue}=cityLive;
+    const time=clockOf(answer?.fetchedAt);
+    if(issue?.status==='limit') status.textContent=ui.city354Limit(issue.seconds)+(answer?` · ${ui.city354Last(time)}`:'');
+    else if(issue&&issue.status!=='wait') status.textContent=ui.city354Failed(answer?time:'');
+    else if(closed==='outside_service_hours') status.textContent=ui.city354Closed;
+    else if(closed==='monthly_limit') status.textContent=ui.city354Quota;
+    else if(answer) status.textContent=cityLive.layer.vehicles.size?ui.city354Count(cityLive.layer.vehicles.size,time):ui.city354None(time);
+    else status.textContent=ui.city354Hint;
+    status.classList.toggle('is-issue',Boolean(issue&&issue.status!=='wait')||Boolean(closed));
+    const arrival=cityBox.querySelector('.thu-city-arrival');
+    const text=chapelArrival(now);
+    arrival.hidden=!text;
+    arrival.textContent=text?ui.chapelArrival(text):'';
+    cityBox.querySelector('.thu-live-list').replaceChildren(...vehicleRows(cityLive,now,vehicle=>`${cityLine.ref} ${vehicle.id}`));
+    dropLabels(cityLive);
+  }
+  // Today's 354 departures from each terminus, the next one marked.
+  function cityTimes(){
+    const box=document.createElement('div');
+    box.className='thu-city-times';
+    box.append(Object.assign(document.createElement('p'),{className:'thu-city-times-title',textContent:ui.timetable354}));
+    const now=taipeiMinutes();
+    for(const direction of route354Departures){
+      const row=document.createElement('p');
+      row.append(Object.assign(document.createElement('span'),{className:'thu-city-from',textContent:ui.departFrom(english?direction.fromEn:direction.from)}));
+      const next=direction.times.find(time=>minutesOf(time)>=now);
+      for(const time of direction.times){
+        const item=Object.assign(document.createElement('span'),{textContent:time});
+        if(time===next) item.className='is-next';
+        else if(minutesOf(time)<now) item.className='is-past';
+        row.append(' ',item);
+      }
+      if(!next) row.append(' ',Object.assign(document.createElement('span'),{className:'is-past',textContent:ui.noMoreToday}));
+      box.append(row);
+    }
+    return box;
+  }
   function writeBus(){
     if(!busLayer) return;
     const routes=el('.thu-bus-routes');
@@ -360,23 +420,17 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
       onward.className='is-onward';
       onward.textContent=ui.busOnward(english?'Shuinan Transfer Station':line.directions[0].to);
       stops.append(onward);
-      const live=document.createElement('div');
-      live.className='thu-live thu-city-live';
-      live.hidden=!cityLive;
-      live.setAttribute('aria-live','polite');
-      live.append(Object.assign(document.createElement('p'),{className:'thu-live-status',textContent:ui.cityLiveLoading}),
-        Object.assign(document.createElement('ul'),{className:'thu-live-list'}),
-        Object.assign(document.createElement('p'),{className:'thu-live-source',textContent:ui.cityLiveSource}));
       const link=document.createElement('a');
       link.href=line.source;
       link.target='_blank';
       link.rel='noopener noreferrer';
       link.textContent=`${ui.busCityLive} ↗`;
-      card.append(title,what,stops,live,link);
+      card.append(title,what,stops,cityTimes(),...(line===cityLine&&cityBox?[cityBox]:[]),link);
       routes.append(card);
+      if(line===cityLine) writeCity();
     }
   }
-  let busTimer=0;
+  let busTimer=0, cityTimer=0;
   function setBus(on){
     if(!busLayer) return;
     busOn=on;
@@ -386,10 +440,13 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     busToggle.setAttribute('aria-pressed',String(on));
     busToggle.classList.toggle('btn-primary',on);
     clearInterval(busTimer);
+    clearInterval(cityTimer);
     if(on){
       writeBus();
       writeLive();
       busTimer=setInterval(()=>{writeBus();writeLive();requestDraw();},30000);
+      // Local clock only: the 354 button's wait and the arrival countdown.
+      if(cityBox) cityTimer=setInterval(writeCity,1000);
       root.classList.remove('thu-panel-collapsed');
       startLive();
     } else {
