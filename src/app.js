@@ -506,7 +506,8 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     w367196899:{az:1.14,el:.62},
     w367195941:{az:1.29,el:.45}, // entrance faces east, like the library's
     w368066316:{az:1.50,el:.62},
-    w368304652:{az:.40,el:.40},
+    w368304652:{az:-.15,el:.34},
+    w226829984:{az:2.45,el:.42},
     w227103239:{az:-2.75,el:.38},
     w227106503:{az:-1.22,el:.54},
     w227104642:{az:-1.25,el:.47},
