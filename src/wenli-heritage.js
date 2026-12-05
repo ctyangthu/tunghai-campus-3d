@@ -20,7 +20,7 @@ const glass = new T.MeshLambertMaterial({color:'#494e47'});
 const edge = new T.MeshLambertMaterial({color:'#50514c',side:T.DoubleSide});
 const tile = new T.MeshLambertMaterial({color:'#fff',side:T.DoubleSide});
 
-function roofTiles() {
+export function roofTiles() {
   if (tile.map) return tile;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {addGableRoof,courtyardWing} from './wenli-heritage.js';
+import {courtyardWing,roofTiles} from './wenli-heritage.js';
 
 const languageId = 'w368066316';
 const presidentId = 'w368304652';
@@ -21,7 +21,6 @@ const grayParapet = material('#888980');
 const greenRoof = material('#709386');
 const redRoof = material('#a34e43');
 const brick = material('#9a5e4a');
-const darkWood = material('#574331');
 const steel = material('#494d46');
 const glazing = material('#546363');
 const recess = material('#282d2a');
@@ -208,48 +207,218 @@ function languageBuilding(item,height) {
   return finish(group,languageId,roofHeight+.94,[structure,cap,...gate]);
 }
 
+// 行政大樓 (校長室), after a photograph of its courtyard (south) side: a two-storey
+// block under a wide hipped roof of grey tiles. Five bays of exposed concrete columns;
+// the ground floor is open at both ends and glazed in the middle three bays, the upper
+// floor has timber casements under dark louvres behind a balcony of white posts and
+// grey rails, and the 東海大學 board hangs above the middle door.
+const presidentFinish = {
+  column: material('#d9d6c9'),
+  soffit: material('#e4e1d5'),
+  dado: material('#a5a69d'),
+  timber: material('#6b4b36'),
+  rail: material('#6f7772'),
+  post: material('#efede4'),
+  paving: material('#a9614c'),
+  curb: material('#cfccbf'),
+  eaveEdge: material('#8bb2a5'),
+  ridge: material('#4b4d48'),
+  pipe: material('#eeeee8'),
+  plaster: material('#e2ddcd'),
+};
+const presidentTextures = new Map();
+function presidentFacade(kind) {
+  if (presidentTextures.has(kind)) return presidentTextures.get(kind);
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = kind==='ground'||kind==='door'?420:436;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const sashes = (x0,x1,y0,y1,cols,rows,frame,glass,mullion) => {
+    ctx.fillStyle = frame;
+    ctx.fillRect(x0,y0,x1-x0,y1-y0);
+    const sw = (x1-x0)/cols, sh = (y1-y0)/rows;
+    for (let c=0;c<cols;c++) for (let r=0;r<rows;r++) {
+      ctx.fillStyle = typeof glass==='function'?glass(c,r):glass;
+      ctx.fillRect(x0+c*sw+mullion,y0+r*sh+mullion,sw-mullion*2,sh-mullion*2);
+    }
+  };
+  if (kind==='upper'||kind==='middle') {
+    // louvres 7.6–6.45 m, casements 6.45–4.85 m, timber dado 4.85–4.15 m
+    const louver = H*1.15/3.45, windows = H*1.6/3.45;
+    ctx.fillStyle = '#4d514f';
+    ctx.fillRect(0,0,W,louver);
+    for (let y=6; y<louver; y+=11) {
+      ctx.fillStyle = '#6a6f6c';
+      ctx.fillRect(0,y,W,3);
+    }
+    ctx.fillStyle = '#5b4232';
+    for (let x=0; x<=W; x+=W/4) ctx.fillRect(Math.min(W-6,x),0,6,louver);
+    const pane = (c,r)=>r===0?'#e8e8e1':['#c3cdcc','#d9dcd5','#aab7b6'][(c+r)%3];
+    if (kind==='upper') {
+      for (let i=0;i<4;i++) sashes(i*W/4+4,(i+1)*W/4-4,louver+4,louver+windows-4,2,3,'#6e4c35',pane,3.5);
+    } else {
+      sashes(4,W*.3,louver+4,louver+windows-4,2,3,'#4f6656',pane,3.5);
+      sashes(W*.7,W-4,louver+4,louver+windows-4,2,3,'#4f6656',pane,3.5);
+      ctx.fillStyle = '#4f6656';
+      ctx.fillRect(W*.3,louver,W*.4,windows);
+      ctx.fillStyle = '#1d1f1e';
+      ctx.fillRect(W*.33,louver+6,W*.34,windows-6);
+    }
+    ctx.fillStyle = '#7a563d';
+    ctx.fillRect(0,louver+windows,W,H-louver-windows);
+    ctx.fillStyle = '#5e432f';
+    for (let x=W/8; x<W; x+=W/8) ctx.fillRect(x,louver+windows,3,H-louver-windows);
+    ctx.fillRect(0,louver+windows,W,5);
+  } else {
+    // ground floor: 3.4–0.3 m, concrete dado to 1.3 m under grey-framed windows,
+    // or, in the middle bay, glass doors in front of the staircase
+    ctx.fillStyle = '#2a2d2b';
+    ctx.fillRect(0,0,W,H);
+    if (kind==='ground') {
+      const dado = H*2.1/3.1;
+      sashes(6,W-6,8,dado,8,2,'#555a57',(c,r)=>(c+r)%3===0?'#d6d9d3':'#9aa6a5',4);
+      ctx.fillStyle = '#9fa098';
+      ctx.fillRect(0,dado,W,H-dado);
+      ctx.fillStyle = '#878880';
+      ctx.fillRect(W/2-2,dado,4,H-dado);
+    } else {
+      sashes(6,W*.3,8,H-4,2,5,'#3b403d','#8d9998',4);
+      sashes(W*.7,W-6,8,H-4,2,5,'#3b403d','#8d9998',4);
+      ctx.fillStyle = '#3b403d';
+      ctx.fillRect(W*.3,8,W*.4,H-12);
+      ctx.fillStyle = '#121413';
+      ctx.fillRect(W*.34,40,W*.32,H-44);
+      ctx.fillStyle = '#e1593a';
+      ctx.fillRect(W*.47,22,W*.06,10);
+      for (let i=0;i<10;i++) {
+        ctx.fillStyle = i%2?'#4a4d4a':'#6b6e69';
+        ctx.fillRect(W*.36,H-30-i*22,W*.28,8);
+      }
+    }
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const finish = new T.MeshLambertMaterial({map});
+  presidentTextures.set(kind,finish);
+  return finish;
+}
+
+function hipRoof(group,x0,x1,z0,z1,eave,rise,inset) {
+  const zc = (z0+z1)/2;
+  const r0 = x0+inset, r1 = x1-inset, top = eave+rise;
+  const positions = [], uvs = [];
+  const slope = Math.hypot(rise,(z1-z0)/2), hip = Math.hypot(rise,inset);
+  const tri = (a,b,c,ua,ub,uc) => { positions.push(...a,...b,...c); uvs.push(...ua,...ub,...uc); };
+  for (const [edge,sign] of [[z1,1],[z0,-1]]) {
+    const A=[x0,eave,edge], B=[x1,eave,edge], C=[r1,top,zc], D=[r0,top,zc];
+    const uA=[x0/2.4,0], uB=[x1/2.4,0], uC=[r1/2.4,slope/3.2], uD=[r0/2.4,slope/3.2];
+    if (sign>0) { tri(A,B,C,uA,uB,uC); tri(A,C,D,uA,uC,uD); }
+    else { tri(B,A,D,uB,uA,uD); tri(B,D,C,uB,uD,uC); }
+  }
+  for (const [x,r,sign] of [[x0,r0,-1],[x1,r1,1]]) {
+    const A=[x,eave,z0], B=[x,eave,z1], C=[r,top,zc];
+    const uA=[z0/2.4,0], uB=[z1/2.4,0], uC=[zc/2.4,hip/3.2];
+    if (sign>0) tri(B,A,C,uB,uA,uC); else tri(A,B,C,uA,uB,uC);
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  geometry.computeVertexNormals();
+  const roof = mesh(group,geometry,roofTiles());
+  return {roof,r0,r1,top,zc};
+}
+
 function presidentOffice(item,height) {
-  const {group,points,west,east,front,back,ground} = measure(item,height);
-  const width = east-west, depth = back-front;
+  const {group,west,east,front,back,ground} = measure(item,height);
   const center = (west+east)/2;
-  const galleryZ = back-.22;
-  const foundation = volume(group,points,ground,.21,concrete);
-  const lower = box(group,darkWood,center,1.67,(front+back)/2,width*.57,2.87,depth-1.4);
-  const upper = box(group,brick,center,4.62,(front+back)/2-.45,width-.62,2.84,depth-2.25);
-  const balcony = volume(group,points,3.08,3.43,paleConcrete);
-  const roof = addGableRoof(group,points,6.19,2.26,1.08,paleConcrete);
+  const bay = (east-west-4.8)/5;
+  const columns = Array.from({length:6},(_,i)=>center+(i-2.5)*bay);
+  const face = back-2.9, balconyEdge = back-1.55, rear = front+2.0;
+  const floor = .3, slab = 3.7, upper = 4.15, beam = 7.6, eave = 8.05, rise = 3.0;
+  const f = presidentFinish;
   const details = facadeDetails(group);
-  const columnX = Array.from({length:6},(_,i)=>west+width*(.05+.18*i));
-  for (const x of columnX) {
-    for (const z of [front+.2,galleryZ]) {
-      details.add(paleConcrete,x,1.62,z,.32,2.82,.38);
-      details.add(paleConcrete,x,4.83,z,.29,2.79,.34);
-    }
+  const pickables = [];
+
+  // red-tiled paving under the building and along the lawn, on a low concrete plinth
+  const plinth = box(group,f.curb,center,(floor+ground)/2-.02,(rear+balconyEdge)/2+.3,
+    columns[5]-columns[0]+3.2,floor-ground-.04,balconyEdge-rear+1.8);
+  details.add(f.paving,center,floor-.02,(rear+balconyEdge)/2+.2,columns[5]-columns[0]+2.9,.04,balconyEdge-rear+1.5);
+  pickables.push(plinth);
+
+  // closed ground-floor core in the middle three bays; the end bays stay open
+  const core = box(group,f.plaster,center,(floor+slab)/2,(rear+face-.25)/2,
+    columns[4]-columns[1],slab-floor,face-.25-rear);
+  pickables.push(core);
+  for (let i=1;i<4;i++) {
+    const x = (columns[i]+columns[i+1])/2;
+    const kind = i===2?'door':'ground';
+    const glazing = mesh(group,new T.PlaneGeometry(bay-.5,3.1),presidentFacade(kind));
+    glazing.position.set(x,floor+1.55,face-.24);
+    const rearGlazing = mesh(group,new T.PlaneGeometry(bay-.5,3.1),presidentFacade('ground'));
+    rearGlazing.position.set(x,floor+1.55,rear-.01);
+    rearGlazing.rotation.y = Math.PI;
   }
-  for (let bay=0;bay<5;bay++) {
-    const x = (columnX[bay]+columnX[bay+1])/2;
-    const span = (columnX[bay+1]-columnX[bay])*.90;
-    details.add(darkWood,x,4.78,back-1.38,span,2.16,.17);
-    for (let pane=0;pane<5;pane++) {
-      const px = x+span*(pane-2)/5;
-      details.add(glazing,px,4.47,back-1.28,span/5-.075,1.15,.07);
-      details.add(steel,px,5.57,back-1.27,span/5-.068,.31,.07);
-    }
-    details.add(darkWood,x,4.54,back-1.2,span,.061,.09);
-    if (bay>0 && bay<4) {
-      details.add(glazing,x,1.74,back-.62,span-.18,1.38,.08);
-      for (const bar of [-.7,0,.7]) details.add(darkWood,x+span*bar/2,1.74,back-.56,.075,1.41,.09);
-      details.add(darkWood,x,1.76,back-.56,span,.08,.11);
-    }
+  // first-floor slab and the balcony in front of it
+  const floorSlab = box(group,f.soffit,center,(slab+upper)/2,(rear+face)/2,columns[5]-columns[0]+.5,upper-slab,face-rear+.5);
+  const balcony = box(group,f.column,center,upper-.24,(face+balconyEdge)/2,
+    columns[5]-columns[0]+1.8,.48,balconyEdge-face);
+  pickables.push(floorSlab,balcony);
+  // upper storey: timber casements under louvres; the middle bay has the door and board
+  const upperWall = box(group,f.plaster,center,(upper+beam)/2,(rear+face)/2,columns[5]-columns[0],beam-upper,face-rear);
+  pickables.push(upperWall);
+  for (let i=0;i<5;i++) {
+    const x = (columns[i]+columns[i+1])/2;
+    const panel = mesh(group,new T.PlaneGeometry(bay-.42,beam-upper),presidentFacade(i===2?'middle':'upper'));
+    panel.position.set(x,(upper+beam)/2,face+.012);
+    const rearPanel = mesh(group,new T.PlaneGeometry(bay-.42,beam-upper),presidentFacade('upper'));
+    rearPanel.position.set(x,(upper+beam)/2,rear-.012);
+    rearPanel.rotation.y = Math.PI;
   }
-  details.add(darkWood,center,3.97,back+.025,width-.55,.095,.08);
-  details.add(darkWood,center,3.64,back+.025,width-.55,.095,.08);
-  for (let i=0;i<=10;i++) details.add(paleConcrete,west+.26+(width-.52)*i/10,3.8,back-.04,.16,.79,.17);
-  details.add(steel,center,3.63,front+.06,width-.46,.08,.10);
-  details.add(darkWood,center,5.69,back-1.17,3.65,.62,.19);
+  for (const [x,side] of [[columns[0],-1],[columns[5],1]]) {
+    const end = mesh(group,new T.PlaneGeometry(face-rear-1.2,(beam-upper)*.47),presidentFacade('upper'));
+    end.position.set(x+side*.012,upper+(beam-upper)*.5,(rear+face)/2);
+    end.rotation.y = side*Math.PI/2;
+  }
+  // exposed concrete frame: columns front and back, a beam under the eaves
+  for (const x of columns) {
+    for (const z of [face+.12,rear+.1]) details.add(f.column,x,(floor+beam)/2,z,.5,beam-floor,.5);
+  }
+  for (const z of [face+.12,rear+.1]) {
+    details.add(f.column,center,beam+.12,z,columns[5]-columns[0]+.5,.3,.52);
+    details.add(f.column,center,slab+.2,z,columns[5]-columns[0]+.5,.42,.52);
+  }
+  for (const x of [columns[0],columns[5]]) details.add(f.column,x,beam+.12,(rear+face)/2,.52,.3,face-rear);
+  // balcony: white posts, two grey rails and the timber fascia of the eaves
+  const posts = 12;
+  const p0 = columns[0]-.7, p1 = columns[5]+.7;
+  for (let i=0;i<=posts;i++) details.add(f.post,p0+(p1-p0)*i/posts,upper+.55,balconyEdge-.14,.2,1.12,.2);
+  for (const y of [upper+.58,upper+1.0]) details.add(f.rail,center,y,balconyEdge-.14,p1-p0,.06,.08);
+  for (const x of [p0,p1]) {
+    for (const y of [upper+.58,upper+1.0]) details.add(f.rail,x,y,(face+balconyEdge)/2,.06,.06,balconyEdge-face);
+  }
+  // rainwater pipes beside the second and fifth columns
+  for (const x of [columns[1]-.42,columns[4]+.42]) {
+    const pipe = mesh(group,new T.CylinderGeometry(.075,.075,eave-floor,8),f.pipe);
+    pipe.position.set(x,(eave+floor)/2,face+.48);
+  }
+  // timber soffit under the eaves, closed with a pale green edge
+  const x0 = west-.15, x1 = east+.15, z0 = front-.15, z1 = back+.15;
+  details.add(f.timber,center,eave-.16,(z0+z1)/2,x1-x0-.06,.2,z1-z0-.06);
+  for (const [x,z,w,d] of [[center,z1,x1-x0,.1],[center,z0,x1-x0,.1],[x0,(z0+z1)/2,.1,z1-z0],[x1,(z0+z1)/2,.1,z1-z0]]) {
+    details.add(f.eaveEdge,x,eave-.04,z,w+.04,.12,d+.04);
+  }
+  const {roof,r0,r1,top,zc} = hipRoof(group,x0,x1,z0,z1,eave,rise,3.2);
+  pickables.push(roof);
+  details.add(f.ridge,(r0+r1)/2,top+.1,zc,r1-r0+.2,.24,.32);
+  for (const x of [r0-.1,r1+.1]) {
+    const finial = box(group,f.ridge,x,top+.32,zc,.34,.5,.34);
+    finial.rotation.z = x<center?.35:-.35;
+  }
   details.render();
-  sign(group,center,5.69,back-1.068,3.45,.56,'學 大 海 東',['#906b43','#2d2318']);
-  return finish(group,presidentId,8.55,[foundation,lower,upper,balcony,roof]);
+  sign(group,center,(beam+6.45)/2+.02,face+.06,2.9,.62,'學 大 海 東',['#8a6440','#2b2117']);
+  return finish(group,presidentId,top+.3,pickables);
 }
 
 let religiousTile;

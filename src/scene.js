@@ -8,6 +8,7 @@ import {styledBuilding, styledBuildingSpec} from './dorms.js';
 import {facultyHouse, facultyHouseSpec} from './faculty-housing.js';
 import {createBoxBatch} from './kit.js';
 import {technologyBuilding, technologyBuildingId} from './technology-building.js';
+import {managementCollege, managementCollegeId} from './management-college.js';
 import {addGates} from './gates.js';
 import {addCarbonPark, carbonParkId} from './carbon-park.js';
 import {addRoseGarden, roseGardenId} from './rose-garden.js';
@@ -24,6 +25,7 @@ import {livingLandmarks} from './living-landmarks.js';
 const detailedBuildings = new Map([
   [fineArtsId, fineArtsBuilding],
   [technologyBuildingId, technologyBuilding],
+  [managementCollegeId, managementCollege],
   [provincialBuildingId, provincialBuilding],
   [activityCenterId, activityCenterBuilding],
   ...newDormIds.map(id=>[id,newDormBuilding]),
@@ -187,6 +189,7 @@ export function makeWorld(scene, geo, terrain, chapel, roofColors = {}, bus = nu
         byId.set(alias, Math.max(byId.get(alias) ?? -Infinity, refined.top + 2.5));
       }
       if (refined.plantingExclusion) plantingExclusions.push(refined.plantingExclusion);
+      if (refined.plantingExclusions) plantingExclusions.push(...refined.plantingExclusions);
       byId.set(f.osm, refined.top + 2.5);
       if (facultyResidenceBuildingIds.includes(f.osm)) {
         byId.set(facultyResidenceId, Math.max(byId.get(facultyResidenceId) ?? -Infinity, refined.top+2.0));
@@ -196,9 +199,8 @@ export function makeWorld(scene, geo, terrain, chapel, roofColors = {}, bus = nu
     const isHist=f.x < -459 && f.x > -902 && f.z > -77 && f.z < 134 && f.height < 14;
     const owner=placeAliases[f.osm] ?? f.osm;
     const isFeatured=representatives.has(f.osm) || owner!==f.osm;
-    const isCourt=f.osm==='w226829984';
     const isFormerArt=f.osm==='w227117506';
-    const h=(isCourt?Math.max(17,f.height):isFormerArt?4:f.height || 7)*1.12;
+    const h=(isFormerArt?4:f.height || 7)*1.12;
     const grade = height(f.x,f.z);
     const low = Math.min(grade,...f.points.map(([x,z])=>height(x,z)));
     const top = Math.max(grade+h,...f.points.map(([x,z])=>height(x,z)+2));
