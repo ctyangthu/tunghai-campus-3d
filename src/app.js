@@ -484,7 +484,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     // Seen from the north-west, as in the garden's published aerial photograph.
     [roseGardenId]:{az:4.0,el:.62},
     [mainGateId]:{az:2.72,el:.46},
-    [technologyBuildingId]:{az:-1.35,el:.45},
+    [technologyBuildingId]:{az:1.29,el:.3},
     [administrationCenterId]:{az:.45,el:.55},
     [carbonParkId]:{az:2.6,el:.6},
     [secondGateId]:{az:2.62,el:.5},
