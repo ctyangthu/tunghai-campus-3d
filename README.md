@@ -1,12 +1,13 @@
 # 東海大學 3D 校園
 
-互動導覽涵蓋臺中東海大學的第一、第二教學區，可旋轉、縮放並選取 92 處地標。地標名稱、編號與分區依東海大學校園地圖。
+互動導覽涵蓋臺中東海大學的第一、第二教學區，可旋轉、縮放並選取 93 處地標。既有地標的名稱、編號與分區依東海大學校園地圖，另收錄未編號的智匯樓概念提案。
 
 頁面採滿版配置：地圖填滿視窗，右側地標面板可用地圖右上角的按鈕收合，地圖控制列另有全螢幕按鈕；手機上地圖占滿寬度、約四分之三螢幕高度，地標面板在下方。
 
 An English version is at [/en/](https://ctyangthu.github.io/tunghai-campus-3d/en/): the same 3D campus with English interface, landmark names and descriptions.
 
 - [開啟 3D 校園](https://ctyangthu.github.io/tunghai-campus-3d/) · [English version](https://ctyangthu.github.io/tunghai-campus-3d/en/)
+- [智匯樓（提案）](https://ctyangthu.github.io/tunghai-campus-3d/?place=zhihui-hall) · [與管理學院相對位置](https://ctyangthu.github.io/tunghai-campus-3d/?view=690,-400,265,0.18,0.86) · [Zhihui Hall (Proposed)](https://ctyangthu.github.io/tunghai-campus-3d/en/?place=zhihui-hall)
 - [近看文理大道](https://ctyangthu.github.io/tunghai-campus-3d/?place=w367700897)
 - [近看校友鐘樓](https://ctyangthu.github.io/tunghai-campus-3d/?place=n2358488959)
 - [近看美術系館](https://ctyangthu.github.io/tunghai-campus-3d/?place=w367198636)
@@ -28,6 +29,15 @@ An English version is at [/en/](https://ctyangthu.github.io/tunghai-campus-3d/en
 選擇地標後，可在資料卡查看建築特徵。14 處建物另附 Google Maps 鳥瞰連結，可逐棟比對模型和實景。
 
 網址參數 `?view=x,z,寬度,方位角,仰角` 可直接開啟任意視角，x、z 為場景公尺座標（x 向東、z 向南），方位角與仰角以弧度表示，可省略。
+
+<a id="zhihui-hall"></a>
+## 智匯樓（AI 教學研究大樓概念提案）
+
+智匯樓概念設計以第二教學區管理學院北側的停車場為基地。選取「智匯樓（提案）」或「管理學院」後，可在地標資料卡切換提案與原停車場，從同一視角比較。樓名、配置及高程均為示意。
+
+- 以原提案基地圖的 12 個轉角對應 OpenStreetMap 停車場 [w227135312](https://www.openstreetmap.org/way/227135312)。裙樓西北角位於校園模型公尺座標 (655.3, −483.5)，長軸由東向南轉 16.5°，面向力行路。
+- 裙樓 90 × 31.5 公尺，東端為高 19 公尺的三層挑空光廳。西側塔樓 54 × 27 公尺，地上 12 層，主屋頂高 52.8 公尺。塔樓頂部兩層以古銅色外框圍出空中花園。
+- `src/zhihui-building.js` 以實例化幾何繪製原外觀模型。`src/zhihui-site.js` 將建築、基座及入口階梯銜接地圖的近似坡地。只在顯示提案時裁切基座下的地表，保留原始地形、道路與公車資料。街景及高程均未經實地測量。
 
 ## 建置
 
