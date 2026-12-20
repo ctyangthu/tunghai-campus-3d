@@ -3,6 +3,8 @@ import {defaultPlaceId,places,zones} from './places.js';
 import {english, ui} from './i18n.js';
 import {minutesOf, nextDeparture, route354Departures, taipeiMinutes} from './campus-bus.js';
 import {createVehicleLayer, fixAge, query354, route354Busy, route354Snapshot, route354Wait, startCampusBusFeed, taipeiTime} from './live-bus.js';
+import {zhihuiCentre, zhihuiId} from './zhihui-site.js';
+import {managementCollegeId} from './management-college.js';
 import {makeWorld} from './scene.js';
 import {fineArtsId} from './fine-arts.js';
 import {provincialBuildingId} from './provincial-building.js';
@@ -34,6 +36,8 @@ const defaultPlace=places.find(p=>p.id===defaultPlaceId)||places[0];
 let selected=defaultPlace;
 let navigate=()=>{};
 const aerialLinks=new Map();
+const compare=el('.thu-compare');
+let showProposal=()=>{};
 
 for (const [index,zone] of zones.entries()) {
   const group=document.createElement('optgroup');
@@ -50,6 +54,8 @@ for (const [index,zone] of zones.entries()) {
 function writeDetails(place) {
   selected=place;
   select.value=place.id;
+  compare.hidden=place.id!==zhihuiId&&place.id!==managementCollegeId;
+  if(place.id===zhihuiId) showProposal(true);
   el('.thu-area').textContent=ui.area(zones[place.zone],place.number);
   el('.thu-place').textContent=place.name;
   el('.thu-english').textContent=place.english;
@@ -123,6 +129,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.8));
   renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.localClippingEnabled=true; // Only the proposed building's ground cut uses clipping planes.
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
   const canvas=renderer.domElement;
@@ -141,7 +148,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
   shadow.normalBias=2.5;
   shadow.bias=-.00028;
   scene.add(sun);
-  const {height,board,byId,hits,detailedGroups,busLayer}=makeWorld(scene,geo,terrain,chapel,roofColors,bus);
+  const {height,board,byId,hits,detailedGroups,busLayer,zhihui}=makeWorld(scene,geo,terrain,chapel,roofColors,bus);
 
   const coordinates=new Map([...geo.buildings,...geo.land,...geo.pois].map(f=>[f.osm,f]));
   const [originLon,originLat]=geo.origin;
@@ -168,6 +175,16 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     el('.thu-labels').append(button);
     return [{place,point,y,button}];
   });
+  compare.textContent=ui.originalLot;
+  showProposal=visible=>{
+    if(zhihui.group.visible===visible) return;
+    zhihui.show(visible);
+    compare.textContent=visible?ui.originalLot:ui.proposedHall;
+    renderer.shadowMap.needsUpdate=true;
+    requestDraw();
+  };
+  compare.addEventListener('click',()=>showProposal(!zhihui.group.visible));
+
   // Campus shuttle: stop labels on the map and the departures panel.
   let busOn=false;
   const busStops=(busLayer?.stops??[]).map(stop=>{
@@ -479,10 +496,11 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
   const active=new Map();
   const detailedLandmarks = new Set([fineArtsId, provincialBuildingId, activityCenterId, facultyResidenceId,
     alumniBellId, wenliBoulevardId, ...newDormIds, ...wenliCourtyards.map(court=>court.id), ...aerialLinks.keys(),
-    mainGateId, secondGateId, technologyBuildingId, administrationCenterId, carbonParkId, roseGardenId]);
+    mainGateId, secondGateId, technologyBuildingId, administrationCenterId, carbonParkId, roseGardenId, zhihuiId]);
   const closeAngles = {
     // Seen from the north-west, as in the garden's published aerial photograph.
     [roseGardenId]:{az:4.0,el:.62},
+    [zhihuiId]:{az:.31,el:.58}, // southeast: the glass entrance and the long gallery
     [mainGateId]:{az:2.72,el:.46},
     [technologyBuildingId]:{az:1.29,el:.3},
     [administrationCenterId]:{az:.45,el:.55},
@@ -507,7 +525,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     w367195941:{az:1.29,el:.45}, // entrance faces east, like the library's
     w368066316:{az:1.50,el:.62},
     w368304652:{az:-.15,el:.34},
-    w226829984:{az:2.45,el:.42},
+    [managementCollegeId]:{az:1.96,el:.73}, // keep both courtyards and the entrance clear of the new tower
     w227103239:{az:-2.75,el:.38},
     w227106503:{az:-1.22,el:.54},
     w227104642:{az:-1.25,el:.47},
@@ -585,6 +603,7 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     }
     for(const marker of markOrder){
       const {place,point,button,y}=marker;
+      if(place.id===zhihuiId&&!zhihui.group.visible){button.hidden=true;continue;}
       const current=place===selected;
       tmp.set(point.x,y,point.z).project(camera);
       const x=(tmp.x*.5+.5)*widthPx, yPx=(.5-tmp.y*.5)*heightPx;
@@ -655,7 +674,15 @@ function init({geo:sourceGeo,terrain,chapel,extras,roofColors,bus}) {
     focusActive=true;
     const grade=height(point.x,point.z);
     const angle=view==='top'?bird:(closeAngles[place.id]??{az:.54,el:.72});
-    go({x:point.x,y:grade+(byId.has(place.id)?6:0),z:point.z,size:place.width*Math.max(1,.92*heightPx/widthPx),...angle},920);
+    const size=place.width*Math.max(1,.92*heightPx/widthPx);
+    if(place.id===zhihuiId){
+      // Label the tower but frame the whole 90 m base. The standard 6 m
+      // focal height crops the crown of this taller building.
+      const [x,z]=zhihuiCentre;
+      go({x,y:zhihui.level+26,z,size,...angle},920);
+    } else {
+      go({x:point.x,y:grade+(byId.has(place.id)?6:0),z:point.z,size,...angle},920);
+    }
   };
 
   let focusedOnLoad=false;
