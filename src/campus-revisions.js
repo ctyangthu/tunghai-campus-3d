@@ -3,7 +3,6 @@ import {facultyResidenceId, facultyResidenceBuildingIds} from './faculty-residen
 import {secondGatePoint} from './gates.js';
 import {administrationCenterId, administrationWings} from './west-admin.js';
 import {placePoints, places} from './places.js';
-import {zhihuiPoint} from './zhihui-site.js';
 import {carbonParkPoint} from './carbon-park.js';
 import {wenliBoulevardId} from './wenli-heritage.js';
 
@@ -34,7 +33,7 @@ export function applyCampusRevisions(geo, extras = {buildings: [], land: []}) {
     ? {...point,x:-703,z:-26} : point);
   if (residencePoint) pois.push(residencePoint);
   if (administrationPoint) pois.push(administrationPoint);
-  pois.push(secondGatePoint, carbonParkPoint, zhihuiPoint, ...placePoints);
+  pois.push(secondGatePoint, carbonParkPoint, ...placePoints);
   // Every listed building is a representative point, so it can be clicked and labelled.
   const known = new Set(pois.map(point=>point.osm));
   for (const building of geo.buildings) {

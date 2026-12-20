@@ -9,8 +9,6 @@ const runtime = {
   zh: {
     option: place => place.number ? `${place.number}　${place.name}` : place.name,
     area: (zone, number) => number ? `${zone} · 校園地圖 ${number}` : zone,
-    originalLot: '查看原停車場',
-    proposedHall: '顯示智匯樓提案',
     canvas: '東海大學兩個教學區的立體地形、道路與建築',
     helpTop: '拖曳平移 · 滾輪縮放',
     helpTouch: '拖曳旋轉 · 雙指縮放和平移',
@@ -60,8 +58,6 @@ const runtime = {
     cityLiveSource: '即時資料：交通部 TDX，經學校 API 轉載；按下查詢才更新，地圖只畫出校內的車。',
   },
   en: {
-    originalLot: 'Show existing car park',
-    proposedHall: 'Show proposed Zhihui Hall',
     option: place => place.number ? `${place.number}  ${place.name}` : place.name,
     area: (zone, number) => number ? `${zone} · Campus map no. ${number}` : zone,
     canvas: '3D terrain, roads and buildings of Tunghai University’s two teaching areas',

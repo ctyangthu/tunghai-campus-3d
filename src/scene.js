@@ -9,7 +9,6 @@ import {facultyHouse, facultyHouseSpec} from './faculty-housing.js';
 import {createBoxBatch} from './kit.js';
 import {technologyBuilding, technologyBuildingId} from './technology-building.js';
 import {managementCollege, managementCollegeId} from './management-college.js';
-import {addZhihuiHall, zhihuiId} from './zhihui-site.js';
 import {addGates} from './gates.js';
 import {addCarbonPark, carbonParkId} from './carbon-park.js';
 import {addRoseGarden, roseGardenId} from './rose-garden.js';
@@ -319,10 +318,6 @@ export function makeWorld(scene, geo, terrain, chapel, roofColors = {}, bus = nu
     byId.set(tower.osm,b.position.y+6);
   }
 
-  const zhihui = addZhihuiHall(scene, ground, surface);
-  hits.push(...zhihui.pickables);
-  plantingExclusions.push(zhihui.exclusion);
-  byId.set(zhihuiId, zhihui.top + 2.5);
   const gates = addGates(scene, height, surface);
   hits.push(...gates.pickables);
   plantingExclusions.push(...gates.exclusions);
@@ -350,7 +345,7 @@ export function makeWorld(scene, geo, terrain, chapel, roofColors = {}, bus = nu
   plantTrees(scene,geo,height,bounds,plantingExclusions);
   const busLayer = bus ? addBusLayer(bus, surface) : null;
   if (busLayer) scene.add(busLayer.group);
-  return {height,board,byId,hits,detailedGroups,busLayer,zhihui};
+  return {height,board,byId,hits,detailedGroups,busLayer};
 }
 
 function groundTexture(geo,bounds,height) {
