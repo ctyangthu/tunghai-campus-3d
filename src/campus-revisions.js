@@ -13,6 +13,9 @@ const carbonNeutralityPark = 'r18476872';
 const artsMemorialClassroom = 'w368066317';
 // This store is a separately tagged bay within the reconstructed dining hall.
 const diningHallStore = 'w368104077';
+// Two OSM buildings north of the deer farm are left out of the model:
+// the stepped block tagged 美術系工坊 and the small unnamed building west of it.
+const removedFarmBuildings = new Set(['w227077834', 'w1013224113']);
 
 // `extras` (data/campus-extras.json) adds buildings and land that OSM does not tag as such.
 export function applyCampusRevisions(geo, extras = {buildings: [], land: []}) {
@@ -45,7 +48,8 @@ export function applyCampusRevisions(geo, extras = {buildings: [], land: []}) {
     ...geo,
     pois,
     buildings: [
-      ...geo.buildings.filter(({osm})=>osm!==carbonNeutralityPark && osm!==artsMemorialClassroom && osm!==diningHallStore),
+      ...geo.buildings.filter(({osm})=>osm!==carbonNeutralityPark && osm!==artsMemorialClassroom && osm!==diningHallStore
+        && !removedFarmBuildings.has(osm)),
       activityCenterFootprint,
       ...extras.buildings,
     ],
